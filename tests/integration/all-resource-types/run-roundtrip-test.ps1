@@ -618,7 +618,7 @@ namedValues:
           credentials:
             name: "$targetEhName"
             connectionString: "$targetEhConnStr"
-    "@
+"@
 
     $overrideYaml | Set-Content -Path $overrideFile -Encoding utf8
     Write-Host "   Override config written to: $overrideFile"
