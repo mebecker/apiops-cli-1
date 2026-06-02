@@ -253,8 +253,9 @@ if (-not (Test-Path $logsDir)) {
     New-Item -ItemType Directory -Path $logsDir -Force | Out-Null
 }
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$sourceLogFile = Join-Path $logsDir "source-deploy-$UniqueId-$timestamp.log"
-$targetLogFile = Join-Path $logsDir "target-deploy-$UniqueId-$timestamp.log"
+$sourceLogFile  = Join-Path $logsDir "source-deploy-$UniqueId-$timestamp.log"
+$targetLogFile  = Join-Path $logsDir "target-deploy-$UniqueId-$timestamp.log"
+$compareLogFile = Join-Path $logsDir "compare-$UniqueId-$timestamp.log"
 
 # ---------------------------------------------------------------------------
 # Storage for deployment outputs
@@ -600,25 +601,26 @@ try {
     $targetEhName = 'tgt-eh-logs'
 
     $overrideFile = [System.IO.Path]::GetFullPath((Join-Path $ExtractOutputDir '.overrides.yaml'))
-    $overrideYaml = @"
-namedValues:
-      - name: src-nv-keyvault
-        properties:
-          keyVault:
-            secretIdentifier: "${targetKvUri}secrets/tgt-secret-value"
-
-    loggers:
-      - name: src-logger-appinsights
-        properties:
-          resourceId: "$targetAiResourceId"
-          credentials:
-            instrumentationKey: "$targetAiKey"
-      - name: src-logger-eventhub
-        properties:
-          credentials:
-            name: "$targetEhName"
-            connectionString: "$targetEhConnStr"
-"@
+    $overrideYaml = @(
+        'namedValues:'
+        '  - name: src-nv-keyvault'
+        '    properties:'
+        '      keyVault:'
+        "        secretIdentifier: ${targetKvUri}secrets/tgt-secret-value"
+        ''
+        'loggers:'
+        '  - name: src-logger-appinsights'
+        '    properties:'
+        "      resourceId: $targetAiResourceId"
+        '      credentials:'
+        "        instrumentationKey: $targetAiKey"
+        '  - name: src-logger-eventhub'
+        '    properties:'
+        '      credentials:'
+        "        name: $targetEhName"
+        "        connectionString: $targetEhConnStr"
+    ) -join "`n"
+    $overrideYaml += "`n"
 
     $overrideYaml | Set-Content -Path $overrideFile -Encoding utf8
     Write-Host "   Override config written to: $overrideFile"
@@ -677,9 +679,16 @@ namedValues:
         'Verbose' { $compareArgs.Verbose = $true }
         'Debug'   { $compareArgs.Debug = $true }
     }
-    & $compareScript @compareArgs
 
-    $verifyExitCode = $LASTEXITCODE
+    Write-Host "   Compare log: $compareLogFile"
+    Start-Transcript -Path $compareLogFile -Force -UseMinimalHeader | Out-Null
+    try {
+        & $compareScript @compareArgs
+        $verifyExitCode = $LASTEXITCODE
+    } finally {
+        Stop-Transcript | Out-Null
+    }
+
     $verifyTimer.Stop()
     $verifyDuration = $verifyTimer.Elapsed.ToString('hh\:mm\:ss')
     Write-GithubOutput 'verify_duration' $verifyDuration
