@@ -58,6 +58,7 @@ steps:
           --resource-group \${{ parameters.resourceGroup }} \\
           --service-name \${{ parameters.serviceName }} \\
           --output ${config.artifactDir} \\
+          --clean-output \\
           --subscription-id $(AZURE_SUBSCRIPTION_ID)
 
   - task: AzureCLI@2
@@ -72,6 +73,7 @@ steps:
           --resource-group \${{ parameters.resourceGroup }} \\
           --service-name \${{ parameters.serviceName }} \\
           --output ${config.artifactDir} \\
+          --clean-output \\
           --filter configuration.extract.yaml \\
           --subscription-id $(AZURE_SUBSCRIPTION_ID)
 

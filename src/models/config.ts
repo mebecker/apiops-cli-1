@@ -11,6 +11,7 @@ import { LogLevel } from '../lib/logger.js';
 export interface ExtractConfig {
   service: ApimServiceContext;
   outputDir: string;
+  cleanOutput?: boolean;
   filter?: FilterConfig;
   includeTransitive: boolean;
   specFormat?: string;

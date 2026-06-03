@@ -24,6 +24,7 @@ interface ExtractOptions {
   resourceGroup: string;
   serviceName: string;
   output: string;
+  cleanOutput: boolean;
   filter?: string;
   transitive: boolean;
   specFormat?: string;
@@ -38,6 +39,7 @@ export function createExtractCommand(): Command {
     .requiredOption('--resource-group <rg>', 'Azure resource group name')
     .requiredOption('--service-name <name>', 'APIM service instance name')
     .option('--output <dir>', 'Output directory path', './apim-artifacts')
+    .option('--clean-output', 'Clean output directory before extraction', false)
     .option('--filter <path>', 'Filter configuration YAML file')
     .option('--no-transitive', 'Disable transitive dependency inclusion')
     .option('--spec-format <format>', 'API specification format (openapi-v2-json, openapi-v3-json, openapi-v3-yaml)')
@@ -107,6 +109,7 @@ async function executeExtract(
   const extractConfig: ExtractConfig = {
     service: context,
     outputDir: options.output,
+    cleanOutput: options.cleanOutput,
     filter: filterConfig,
     includeTransitive: options.transitive,
     specFormat: options.specFormat,

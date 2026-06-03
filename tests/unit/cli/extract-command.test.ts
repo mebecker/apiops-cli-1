@@ -38,6 +38,13 @@ describe('extract-command', () => {
       expect(outOpt?.defaultValue).toBe('./apim-artifacts');
     });
 
+    it('should have --clean-output option', () => {
+      const cmd = createExtractCommand();
+      const opts = cmd.options;
+      const cleanOpt = opts.find((o) => o.long === '--clean-output');
+      expect(cleanOpt).toBeDefined();
+    });
+
     it('should have --filter option', () => {
       const cmd = createExtractCommand();
       const opts = cmd.options;

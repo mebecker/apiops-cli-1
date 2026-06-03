@@ -100,6 +100,7 @@ describe('azure-devops/extract-pipeline', () => {
       const pipeline = generateExtractPipeline({ artifactDir: './apim-artifacts' });
       expect(pipeline).toContain('npm ci');
       expect(pipeline).toContain('npx apiops extract');
+      expect(pipeline).toContain('--clean-output');
     });
   });
 });

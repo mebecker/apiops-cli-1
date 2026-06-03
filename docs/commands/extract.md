@@ -64,6 +64,7 @@ apiops extract \
 | `--resource-group <rg>` | string | — | Yes | Azure resource group name |
 | `--service-name <name>` | string | — | Yes | APIM service instance name |
 | `--output <dir>` | string | `./apim-artifacts` | No | Output directory path |
+| `--clean-output` | boolean | false | No | Remove existing output directory contents before extracting |
 | `--filter <path>` | string | — | No | Filter configuration YAML file |
 | `--no-transitive` | boolean | false (transitive ON) | No | Disable transitive dependency inclusion |
 | `--spec-format <format>` | string | — | No | API spec format: `openapi-v2-json`, `openapi-v3-json`, `openapi-v3-yaml` |

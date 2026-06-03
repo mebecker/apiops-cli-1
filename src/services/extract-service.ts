@@ -9,6 +9,7 @@
 
 import { IApimClient } from '../clients/iapim-client.js';
 import { IArtifactStore } from '../clients/iartifact-store.js';
+import * as fs from 'node:fs/promises';
 import { ExtractConfig, FilterConfig } from '../models/config.js';
 import { ApimServiceContext, ResourceDescriptor } from '../models/types.js';
 import { ResourceType } from '../models/resource-types.js';
@@ -92,6 +93,10 @@ export async function runExtraction(
   logger.debug(`Output directory: ${outputDir}`);
 
   try {
+    if (config.cleanOutput) {
+      await cleanOutputDirectory(outputDir);
+    }
+
     // Phase 1: Extract Tier 1 resources (no dependencies)
     logger.info('Extracting tier 1 resources (independent)...');
     await extractTier(client, store, service, TIER_1_RESOURCES, outputDir, filter, result);
@@ -150,6 +155,13 @@ export async function runExtraction(
   }
 
   return result;
+}
+
+async function cleanOutputDirectory(outputDir: string): Promise<void> {
+  logger.info(`Cleaning output directory: ${outputDir}`);
+
+  await fs.rm(outputDir, { recursive: true, force: true });
+  await fs.mkdir(outputDir, { recursive: true });
 }
 
 /**

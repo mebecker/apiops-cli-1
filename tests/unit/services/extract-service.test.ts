@@ -5,6 +5,9 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
+import * as fs from 'node:fs/promises';
+import * as os from 'node:os';
+import * as path from 'node:path';
 import { ResourceType } from '../../../src/models/resource-types.js';
 import { ApimServiceContext } from '../../../src/models/types.js';
 import { ExtractConfig, FilterConfig } from '../../../src/models/config.js';
@@ -94,6 +97,28 @@ describe('extract-service', () => {
 
       const result = await runExtraction(client, store, config);
       expect(result.exitCode).toBe(0);
+    });
+
+    it('should clean stale files from output directory when cleanOutput is true', async () => {
+      const client = createMockClient({});
+      const store = createMockStore();
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'apiops-extract-'));
+      const staleFile = path.join(tempDir, 'stale.json');
+      await fs.writeFile(staleFile, '{"stale":true}', 'utf8');
+
+      const config: ExtractConfig = {
+        service: testContext,
+        outputDir: tempDir,
+        cleanOutput: true,
+        includeTransitive: false,
+        logLevel: LogLevel.INFO,
+      };
+
+      const result = await runExtraction(client, store, config);
+
+      await expect(fs.stat(staleFile)).rejects.toHaveProperty('code', 'ENOENT');
+      expect(result.exitCode).toBe(0);
+      await fs.rm(tempDir, { recursive: true, force: true });
     });
 
     it('should apply filter when provided', async () => {
